@@ -1,0 +1,1884 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Бравл Старс: Бот-Баттл v67.306 — Пародия</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;display=swap');
+        
+        :root {
+            --brawl-purple: #6b21a8;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1135 100%);
+            font-family: 'Inter', system_ui, sans-serif;
+        }
+        
+        .game-font {
+            font-family: 'Press Start 2P', system_ui, sans-serif;
+            letter-spacing: 1px;
+        }
+
+        .brawl-card {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.3), 0 4px 6px -4px rgb(0 0 0 / 0.3);
+        }
+        
+        .brawl-card:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.3), 0 8px 10px -6px rgb(0 0 0 / 0.3);
+        }
+
+        .brawler-rarity-common { border-color: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2); }
+        .brawler-rarity-rare { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2); }
+        .brawler-rarity-epic { border-color: #8b5cf6; box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2); }
+        .brawler-rarity-mythic { border-color: #f97316; box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.3); }
+        .brawler-rarity-legendary { border-color: #eab308; box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.3); }
+
+        .hp-bar {
+            transition: width 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s;
+            box-shadow: 0 0 10px rgb(239 68 68 / 0.5);
+        }
+
+        .battle-log {
+            scrollbar-width: thin;
+            scrollbar-color: #64748b #1e2937;
+        }
+
+        .neon-text {
+            text-shadow: 0 0 10px rgb(163 163 172 / 0.5),
+                        0 0 20px rgb(163 163 172 / 0.3);
+        }
+
+        .brawl-button {
+            transition: all 0.1s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .brawl-button:active {
+            transform: scale(0.95);
+        }
+
+        .brawl-button::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -100%;
+            width: 50%;
+            height: 200%;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255,255,255,0.3),
+                transparent
+            );
+            transition: 0.5s;
+        }
+        
+        .brawl-button:hover::after {
+            left: 250%;
+        }
+
+        .section {
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+        }
+
+        .resource-pill {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(12px);
+        }
+
+        .game-header {
+            background: linear-gradient(to right, #1e1135, #6b21a8, #1e1135);
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.3);
+        }
+
+        .starr-drop {
+            animation: starr-pop 0.6s ease forwards;
+        }
+
+        @keyframes starr-pop {
+            0% { transform: scale(0.6) rotate(-15deg); opacity: 0; }
+            60% { transform: scale(1.15) rotate(8deg); }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        .bot-avatar {
+            animation: bot-idle 2s infinite ease-in-out;
+        }
+
+        .attack-flash {
+            animation: attack-flash-anim 0.3s ease;
+        }
+
+        @keyframes attack-flash-anim {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.8) saturate(1.5); }
+        }
+
+        .brawl-stat {
+            font-variant-numeric: tabular-nums;
+        }
+    </style>
+</head>
+<body class="text-slate-200">
+    <!-- HEADER -->
+    <header class="game-header border-b border-purple-900/50 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-3">
+            <div class="flex items-center justify-between">
+                <!-- Logo -->
+                <div class="flex items-center gap-x-3">
+                    <div class="w-14 h-14 bg-gradient-to-br from-purple-600 via-violet-500 to-fuchsia-500 rounded-2xl flex items-center justify-center shadow-xl ring-2 ring-purple-400/30">
+                        <i class="fa-solid fa-robot text-white text-4xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="game-font text-3xl font-black tracking-tighter bg-gradient-to-r from-white to-purple-200 bg-clip-text text-transparent">БРАВЛ СТАРС</h1>
+                        <p class="text-[10px] text-purple-300 -mt-1 tracking-[3px]">БОТ-БАТТЛ v67.306 • ПАРОДИЯ</p>
+                    </div>
+                </div>
+
+                <!-- Resources -->
+                <div class="flex items-center gap-x-2 text-sm">
+                    <!-- Gems -->
+                    <div class="resource-pill flex items-center gap-x-2 px-4 py-1.5 rounded-3xl border border-purple-500/30">
+                        <i class="fa-solid fa-gem text-purple-400 text-xl"></i>
+                        <div>
+                            <div class="text-xs text-purple-300">ГЕМЫ</div>
+                            <div id="gems" class="font-black text-xl text-white brawl-stat">500</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Coins -->
+                    <div class="resource-pill flex items-center gap-x-2 px-4 py-1.5 rounded-3xl border border-amber-500/30">
+                        <i class="fa-solid fa-coins text-amber-400 text-xl"></i>
+                        <div>
+                            <div class="text-xs text-amber-300">МОНЕТЫ</div>
+                            <div id="coins" class="font-black text-xl text-white brawl-stat">0</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Power Points -->
+                    <div class="resource-pill flex items-center gap-x-2 px-4 py-1.5 rounded-3xl border border-sky-500/30">
+                        <i class="fa-solid fa-bolt text-sky-400 text-xl"></i>
+                        <div>
+                            <div class="text-xs text-sky-300">ОЧКИ СИЛЫ</div>
+                            <div id="powerPoints" class="font-black text-xl text-white brawl-stat">0</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Crystals -->
+                    <div class="resource-pill flex items-center gap-x-2 px-4 py-1.5 rounded-3xl border border-pink-500/30">
+                        <i class="fa-solid fa-gem text-pink-400 text-xl"></i>
+                        <div>
+                            <div class="text-xs text-pink-300">КРИСТАЛЛЫ</div>
+                            <div id="crystals" class="font-black text-xl text-white brawl-stat">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- NAV -->
+    <nav class="max-w-7xl mx-auto px-4 pt-4">
+        <div class="flex items-center gap-x-1 bg-slate-900/70 backdrop-blur-xl p-1.5 rounded-3xl border border-slate-700 w-fit mx-auto">
+            <button onclick="showSection('home')" class="nav-btn active px-6 py-2 rounded-3xl text-sm font-bold flex items-center gap-x-2" id="nav-home">
+                <i class="fa-solid fa-home w-4"></i> 
+                <span>ГЛАВНАЯ</span>
+            </button>
+            <button onclick="showSection('brawlers')" class="nav-btn px-6 py-2 rounded-3xl text-sm font-bold flex items-center gap-x-2" id="nav-brawlers">
+                <i class="fa-solid fa-users w-4"></i> 
+                <span>БРАВЛЕРЫ</span>
+            </button>
+            <button onclick="showSection('battle')" class="nav-btn px-6 py-2 rounded-3xl text-sm font-bold flex items-center gap-x-2" id="nav-battle">
+                <i class="fa-solid fa-fist-raised w-4"></i> 
+                <span>БОЙ ПРОТИВ БОТОВ</span>
+            </button>
+            <button onclick="showSection('shop')" class="nav-btn px-6 py-2 rounded-3xl text-sm font-bold flex items-center gap-x-2" id="nav-shop">
+                <i class="fa-solid fa-store w-4"></i> 
+                <span>МАГАЗИН</span>
+            </button>
+            <button onclick="showSection('leaders')" class="nav-btn px-6 py-2 rounded-3xl text-sm font-bold flex items-center gap-x-2" id="nav-leaders">
+                <i class="fa-solid fa-trophy w-4"></i> 
+                <span>ЛИДЕРЫ</span>
+            </button>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 pb-12">
+        
+        <!-- HOME SECTION -->
+        <div id="home" class="section active pt-8">
+            <div class="max-w-3xl mx-auto text-center">
+                <div class="inline-flex items-center gap-x-2 bg-purple-950/60 border border-purple-700 rounded-full px-5 py-1 mb-4">
+                    <div class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></div>
+                    <span class="text-emerald-400 text-xs font-bold tracking-widest">UPDATE 67 АКТИВЕН • SHOP REWORK</span>
+                </div>
+                
+                <h2 class="text-6xl font-black tracking-tighter mb-2">ДОБРО ПОЖАЛОВАТЬ<br>В БОТ-ВЕРСИЮ!</h2>
+                <p class="text-xl text-slate-400 mb-8">Всё как в Brawl Stars 2026, но <span class="font-bold text-purple-400">только бои против ботов</span>.<br>Никаких токсичных игроков. Только ты и глупые боты.</p>
+                
+                <div class="bg-slate-900/70 border border-slate-700 rounded-3xl p-8 mb-8">
+                    <div class="flex justify-center gap-x-8 mb-6">
+                        <div class="text-center">
+                            <div class="text-5xl font-black text-purple-400">500</div>
+                            <div class="text-xs text-purple-300 tracking-widest">ГЕМОВ СТАРТОВЫХ</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-5xl font-black text-amber-400">67</div>
+                            <div class="text-xs text-amber-300 tracking-widest">МОНОК В ПОДАРКЕ</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-5xl font-black text-sky-400">52</div>
+                            <div class="text-xs text-sky-300 tracking-widest">ОЧКОВ СИЛЫ</div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="claimWelcomeBonus()" 
+                            class="brawl-button w-full max-w-xs mx-auto bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 text-white font-black py-4 rounded-3xl text-lg flex items-center justify-center gap-x-3 shadow-xl">
+                        <i class="fa-solid fa-gift"></i>
+                        <span>ЗАБРАТЬ СТАРТОВЫЕ 500 ГЕМОВ</span>
+                    </button>
+                    <p class="text-xs text-slate-500 mt-3">Подарок новичка уже на аккаунте. Дополнительно в магазине — особый подарок!</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div onclick="showSection('battle')" class="cursor-pointer bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-purple-500 transition-colors rounded-3xl p-5 text-left">
+                        <div class="flex items-center gap-x-3 mb-3">
+                            <i class="fa-solid fa-robot text-3xl text-purple-400"></i>
+                            <div>
+                                <div class="font-bold">БОЙ ПРОТИВ БОТОВ</div>
+                                <div class="text-xs text-slate-400">1v1 • Все режимы</div>
+                            </div>
+                        </div>
+                        <div class="text-xs text-emerald-400">✓ Доступно сразу</div>
+                    </div>
+                    
+                    <div onclick="showSection('brawlers')" class="cursor-pointer bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-purple-500 transition-colors rounded-3xl p-5 text-left">
+                        <div class="flex items-center gap-x-3 mb-3">
+                            <i class="fa-solid fa-users text-3xl text-sky-400"></i>
+                            <div>
+                                <div class="font-bold">НОВЫЕ БРАВЛЕРЫ</div>
+                                <div class="text-xs text-slate-400">Дамиан, Старр Нова, Болт, Пирс, Байрон</div>
+                            </div>
+                        </div>
+                        <div class="text-xs text-amber-400">Обновление 67</div>
+                    </div>
+                    
+                    <div onclick="showSection('shop')" class="cursor-pointer bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-purple-500 transition-colors rounded-3xl p-5 text-left">
+                        <div class="flex items-center gap-x-3 mb-3">
+                            <i class="fa-solid fa-store text-3xl text-amber-400"></i>
+                            <div>
+                                <div class="font-bold">МАГАЗИН ДЖУДЖУ</div>
+                                <div class="text-xs text-slate-400">Shop Rework 2026</div>
+                            </div>
+                        </div>
+                        <div class="text-xs text-pink-400">Подарок: 67+67+52</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BRAWLERS SECTION -->
+        <div id="brawlers" class="section pt-8">
+            <div class="flex items-end justify-between mb-6">
+                <div>
+                    <h2 class="text-4xl font-black">БРАВЛЕРЫ</h2>
+                    <p class="text-slate-400">Улучшай и сражайся против ботов. Новые герои из Update 67!</p>
+                </div>
+                <div class="text-right">
+                    <div class="text-xs text-slate-400">ТРОФЕИ</div>
+                    <div id="trophies-display" class="font-black text-3xl text-amber-400">0</div>
+                </div>
+            </div>
+            
+            <div id="brawlers-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+
+        <!-- BATTLE SECTION -->
+        <div id="battle" class="section pt-8">
+            <div class="max-w-4xl mx-auto">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h2 class="text-4xl font-black">БОЙ ПРОТИВ БОТОВ</h2>
+                        <p class="text-slate-400">Выбери бравлера и режим — и вперёд на ботов!</p>
+                    </div>
+                    <button onclick="showSection('home')" class="text-sm px-4 py-2 rounded-2xl border border-slate-600 hover:bg-slate-800 flex items-center gap-x-2">
+                        <i class="fa-solid fa-arrow-left"></i> Назад
+                    </button>
+                </div>
+                
+                <!-- Pre-battle -->
+                <div id="pre-battle">
+                    <div class="mb-4">
+                        <div class="text-xs uppercase tracking-widest text-purple-400 mb-2 font-bold">ВЫБЕРИ РЕЖИМ</div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="selectMode('classic')" class="mode-btn active px-5 py-2 bg-purple-600 hover:bg-purple-500 rounded-2xl text-sm font-bold flex-1" data-mode="classic">
+                                <i class="fa-solid fa-fist-raised mr-2"></i> КЛАССИКА 1v1
+                            </button>
+                            <button onclick="selectMode('showdown')" class="mode-btn px-5 py-2 bg-slate-700 hover:bg-slate-600 rounded-2xl text-sm font-bold flex-1" data-mode="showdown">
+                                <i class="fa-solid fa-globe mr-2"></i> ШОУДАУН (сложнее)
+                            </button>
+                            <button onclick="selectMode('superball')" class="mode-btn px-5 py-2 bg-slate-700 hover:bg-slate-600 rounded-2xl text-sm font-bold flex-1" data-mode="superball">
+                                <i class="fa-solid fa-futbol mr-2"></i> СУПЕР БОЛЛ (новинка 67)
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="text-xs uppercase tracking-widest text-purple-400 mb-2 font-bold">ВЫБЕРИ СВОЕГО БРАВЛЕРА</div>
+                        <div id="battle-brawlers-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                            <!-- Populated by JS when entering battle -->
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mt-6">
+                        <button onclick="startBattle()" id="start-battle-btn"
+                                class="brawl-button disabled:opacity-40 disabled:cursor-not-allowed bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-black text-xl px-16 py-4 rounded-3xl flex items-center gap-x-3 mx-auto shadow-xl">
+                            <i class="fa-solid fa-play"></i>
+                            <span>НАЧАТЬ БОЙ ПРОТИВ БОТА</span>
+                        </button>
+                        <p class="text-xs text-slate-500 mt-2">Боты не обижаются. Они даже не настоящие.</p>
+                    </div>
+                </div>
+                
+                <!-- Battle UI -->
+                <div id="battle-ui" class="hidden">
+                    <div class="bg-slate-900 border border-slate-700 rounded-3xl p-6">
+                        <!-- Battle header -->
+                        <div class="flex justify-between items-center mb-5">
+                            <div>
+                                <div class="text-xs text-emerald-400 font-bold">РЕЖИМ: <span id="battle-mode-name" class="text-white"></span></div>
+                                <div id="battle-status" class="text-2xl font-black">БОЙ ИДЁТ...</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-xs text-slate-400">ТРОФЕИ ЗА ПОБЕДУ</div>
+                                <div id="battle-trophy-reward" class="font-black text-2xl text-amber-400">+12</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Fighters -->
+                        <div class="grid grid-cols-2 gap-6 mb-6">
+                            <!-- Player -->
+                            <div class="text-center">
+                                <div class="inline-flex flex-col items-center">
+                                    <div id="player-avatar" 
+                                         class="w-24 h-24 rounded-3xl flex items-center justify-center text-6xl mb-2 border-4 border-emerald-400 shadow-xl bg-slate-800">
+                                    </div>
+                                    <div class="font-black text-xl" id="player-name"></div>
+                                    <div class="text-xs bg-emerald-900 text-emerald-300 px-3 py-0.5 rounded-full">POWER <span id="player-power"></span></div>
+                                </div>
+                                <div class="mt-3">
+                                    <div class="flex justify-between text-xs mb-1 px-1">
+                                        <span>HP</span>
+                                        <span id="player-hp-text" class="font-mono">4500 / 4500</span>
+                                    </div>
+                                    <div class="h-4 bg-slate-800 rounded-full overflow-hidden border border-emerald-900">
+                                        <div id="player-hp-bar" class="hp-bar h-full bg-gradient-to-r from-emerald-400 to-teal-400 w-full" style="width: 100%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Bot -->
+                            <div class="text-center">
+                                <div class="inline-flex flex-col items-center">
+                                    <div id="bot-avatar" 
+                                         class="w-24 h-24 rounded-3xl flex items-center justify-center text-6xl mb-2 border-4 border-red-400 shadow-xl bg-slate-800 bot-avatar">
+                                    </div>
+                                    <div class="font-black text-xl" id="bot-name"></div>
+                                    <div class="text-xs bg-red-900 text-red-300 px-3 py-0.5 rounded-full">BOT POWER <span id="bot-power"></span></div>
+                                </div>
+                                <div class="mt-3">
+                                    <div class="flex justify-between text-xs mb-1 px-1">
+                                        <span>HP</span>
+                                        <span id="bot-hp-text" class="font-mono">4200 / 4200</span>
+                                    </div>
+                                    <div class="h-4 bg-slate-800 rounded-full overflow-hidden border border-red-900">
+                                        <div id="bot-hp-bar" class="hp-bar h-full bg-gradient-to-r from-red-500 to-rose-500 w-full" style="width: 100%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Battle Log -->
+                        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 h-28 overflow-y-auto text-xs battle-log mb-4" id="battle-log">
+                            <div class="text-emerald-300">Бой начинается! Бот готовится...</div>
+                        </div>
+                        
+                        <!-- Controls -->
+                        <div class="flex flex-wrap gap-3 justify-center">
+                            <button onclick="playerAttack()" id="btn-attack"
+                                    class="brawl-button flex-1 min-w-[140px] bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-bold py-4 rounded-3xl flex items-center justify-center gap-x-2 text-lg">
+                                <i class="fa-solid fa-hand-fist"></i>
+                                <span>АТАКА</span>
+                            </button>
+                            
+                            <button onclick="playerSuper()" id="btn-super"
+                                    class="brawl-button flex-1 min-w-[140px] bg-violet-600 hover:bg-violet-500 active:bg-violet-700 text-white font-bold py-4 rounded-3xl flex items-center justify-center gap-x-2 text-lg disabled:opacity-50">
+                                <i class="fa-solid fa-magic"></i>
+                                <span id="super-text">СУПЕР</span>
+                            </button>
+                            
+                            <button onclick="playerDefend()" id="btn-defend"
+                                    class="brawl-button flex-1 min-w-[140px] bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white font-bold py-4 rounded-3xl flex items-center justify-center gap-x-2 text-lg">
+                                <i class="fa-solid fa-shield-halved"></i>
+                                <span>ЗАЩИТА</span>
+                            </button>
+                        </div>
+                        
+                        <div class="text-center mt-4">
+                            <button onclick="endBattleEarly()" class="text-xs text-red-400 hover:text-red-300 flex items-center gap-x-1 mx-auto">
+                                <i class="fa-solid fa-times"></i> СДАТЬСЯ (потеря трофеев)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SHOP SECTION -->
+        <div id="shop" class="section pt-8">
+            <div class="max-w-3xl mx-auto">
+                <h2 class="text-4xl font-black mb-2">МАГАЗИН ДЖУДЖУ — SHOP REWORK</h2>
+                <p class="text-slate-400 mb-6">Обновлённый магазин 2026 года. Специально для ботов и тебя!</p>
+                
+                <!-- Gift -->
+                <div id="gift-card" class="mb-8 bg-gradient-to-br from-pink-600/20 via-purple-600/10 to-amber-500/10 border-2 border-pink-500 rounded-3xl p-7">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <div class="flex items-center gap-x-2 mb-1">
+                                <span class="bg-pink-500 text-white text-xs px-3 py-1 rounded-full font-black">ПОДАРОК НОВИЧКА</span>
+                                <span class="text-xs text-pink-300">ОДИН РАЗ</span>
+                            </div>
+                            <div class="text-3xl font-black">Подарок для бота-игрока</div>
+                            <div class="mt-1 text-lg">67 <span class="text-amber-400">монет</span> + 67 <span class="text-pink-400">кристаллов</span> + 52 <span class="text-sky-400">очков силы</span></div>
+                        </div>
+                        <i class="fa-solid fa-gift text-6xl text-pink-400/70"></i>
+                    </div>
+                    
+                    <button onclick="claimGift()" id="claim-gift-btn"
+                            class="mt-5 w-full bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white font-black text-xl py-4 rounded-3xl flex items-center justify-center gap-x-3 shadow-xl">
+                        <i class="fa-solid fa-hand-holding-heart"></i>
+                        <span>ЗАБРАТЬ ПОДАРОК СЕЙЧАС!</span>
+                    </button>
+                </div>
+                
+                <div class="text-xs uppercase tracking-[2px] text-slate-400 mb-3 px-1">ДРУГИЕ ПРЕДЛОЖЕНИЯ</div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Offers -->
+                    <div class="bg-slate-900 border border-slate-700 rounded-3xl p-5">
+                        <div class="flex justify-between">
+                            <div>
+                                <div class="font-bold">Пакет монет ×800</div>
+                                <div class="text-emerald-400 text-sm">+ 15% бонус</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-purple-400 font-black">40 <span class="text-xs">гемов</span></div>
+                            </div>
+                        </div>
+                        <button onclick="buyOffer('coins', 800, 40)" class="mt-4 w-full bg-amber-600 hover:bg-amber-500 text-white py-3 rounded-2xl font-bold text-sm">КУПИТЬ</button>
+                    </div>
+                    
+                    <div class="bg-slate-900 border border-slate-700 rounded-3xl p-5">
+                        <div class="flex justify-between">
+                            <div>
+                                <div class="font-bold">Пакет очков силы ×180</div>
+                                <div class="text-emerald-400 text-sm">Для быстрого прокача</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-purple-400 font-black">28 <span class="text-xs">гемов</span></div>
+                            </div>
+                        </div>
+                        <button onclick="buyOffer('powerPoints', 180, 28)" class="mt-4 w-full bg-sky-600 hover:bg-sky-500 text-white py-3 rounded-2xl font-bold text-sm">КУПИТЬ</button>
+                    </div>
+                    
+                    <div class="bg-slate-900 border border-slate-700 rounded-3xl p-5">
+                        <div class="flex justify-between">
+                            <div>
+                                <div class="font-bold">Кристаллы ×120</div>
+                                <div class="text-emerald-400 text-sm">Эксклюзивная валюта</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-purple-400 font-black">35 <span class="text-xs">гемов</span></div>
+                            </div>
+                        </div>
+                        <button onclick="buyOffer('crystals', 120, 35)" class="mt-4 w-full bg-pink-600 hover:bg-pink-500 text-white py-3 rounded-2xl font-bold text-sm">КУПИТЬ</button>
+                    </div>
+                    
+                    <div class="bg-slate-900 border border-slate-700 rounded-3xl p-5">
+                        <div class="flex justify-between">
+                            <div>
+                                <div class="font-bold">Скин «Бот-Шелли»</div>
+                                <div class="text-emerald-400 text-sm">Косметика • Только для ботов</div>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-purple-400 font-black">95 <span class="text-xs">гемов</span></div>
+                            </div>
+                        </div>
+                        <button onclick="buySkin()" class="mt-4 w-full bg-violet-600 hover:bg-violet-500 text-white py-3 rounded-2xl font-bold text-sm">КУПИТЬ СКИН</button>
+                    </div>
+                </div>
+                
+                <p class="text-center text-xs text-slate-500 mt-6">Цены снижены специально для пародии. Боты не платят реальные деньги.</p>
+            </div>
+        </div>
+
+        <!-- LEADERS SECTION -->
+        <div id="leaders" class="section pt-8">
+            <div class="max-w-3xl mx-auto">
+                <div class="flex items-end justify-between mb-6">
+                    <div>
+                        <h2 class="text-4xl font-black">ТАБЛИЦА ЛИДЕРОВ</h2>
+                        <p class="text-slate-400">Топ бравлеров против ботов • Обновляется после боёв</p>
+                    </div>
+                    <button onclick="updateLeaderboard()" 
+                            class="px-5 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-2xl text-sm font-bold flex items-center gap-x-2">
+                        <i class="fa-solid fa-sync"></i> 
+                        <span>ОБНОВИТЬ</span>
+                    </button>
+                </div>
+                
+                <div class="bg-slate-900 border border-slate-700 rounded-3xl overflow-hidden">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="bg-slate-950 text-xs uppercase tracking-widest text-slate-400">
+                                <th class="py-4 px-6 text-left w-12">#</th>
+                                <th class="py-4 px-6 text-left">БРАВЛЕР</th>
+                                <th class="py-4 px-6 text-right">ТРОФЕИ</th>
+                                <th class="py-4 px-6 text-right pr-8">СТАТУС</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboard-body" class="text-sm divide-y divide-slate-800">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="mt-4 text-center">
+                    <p class="text-xs text-slate-500">Ты появляешься в таблице автоматически после побед. Чем больше трофеев — тем выше!</p>
+                    <button onclick="addCurrentPlayerToLeaderboard()" 
+                            class="mt-3 text-xs px-4 py-2 bg-purple-600/80 hover:bg-purple-600 rounded-2xl font-bold">
+                        ДОБАВИТЬ СЕБЯ В ЛИДЕРЫ (если не отображается)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Result Modal -->
+    <div id="result-modal" onclick="if (event.target.id === 'result-modal') hideResultModal()" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-[100]">
+        <div onclick="event.stopImmediatePropagation()" class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full mx-4 overflow-hidden">
+            <div id="result-header" class="px-6 py-5 text-center">
+                <div id="result-icon" class="mx-auto w-16 h-16 flex items-center justify-center text-5xl mb-2"></div>
+                <div id="result-title" class="text-3xl font-black"></div>
+                <div id="result-subtitle" class="text-sm text-slate-400"></div>
+            </div>
+            
+            <div class="px-6 pb-6">
+                <div id="result-rewards" class="bg-slate-950 rounded-2xl p-4 text-sm"></div>
+                
+                <!-- Play Again button -->
+                <button onclick="playAgain()" 
+                        class="mt-5 w-full bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-black py-3.5 rounded-3xl flex items-center justify-center gap-x-2 text-lg shadow-lg">
+                    <i class="fa-solid fa-redo"></i>
+                    <span>ИГРАТЬ СНОВА</span>
+                </button>
+                
+                <button onclick="hideResultModal()" 
+                        class="mt-3 w-full bg-white text-slate-900 font-black py-3 rounded-3xl text-sm">ВЕРНУТЬСЯ К ВЫБОРУ БРАВЛЕРА</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Nickname Modal (при первом заходе) -->
+    <div id="nickname-modal" class="hidden fixed inset-0 bg-black/90 flex items-center justify-center z-[200]">
+        <div class="bg-slate-900 border border-purple-600 rounded-3xl max-w-md w-full mx-4 p-8 text-center">
+            <div class="mx-auto w-20 h-20 bg-gradient-to-br from-purple-600 to-violet-600 rounded-2xl flex items-center justify-center mb-6">
+                <i class="fa-solid fa-user-astronaut text-white text-5xl"></i>
+            </div>
+            
+            <h2 class="text-3xl font-black mb-2">ПРИВЕТ, БРАВЛЕР!</h2>
+            <p class="text-slate-400 mb-6">Введи свой никнейм, чтобы появиться в таблице лидеров</p>
+            
+            <div class="mb-6">
+                <input id="nickname-input" type="text" maxlength="16" placeholder="Твой никнейм..." 
+                       class="w-full bg-slate-800 border border-slate-600 focus:border-purple-500 rounded-2xl px-5 py-4 text-xl font-bold text-center outline-none">
+                <p class="text-xs text-slate-500 mt-2">Максимум 16 символов • Только буквы и цифры</p>
+            </div>
+            
+            <button onclick="saveNickname()" 
+                    class="brawl-button w-full bg-gradient-to-r from-purple-600 to-violet-600 hover:from-purple-500 hover:to-violet-500 text-white font-black text-xl py-4 rounded-3xl flex items-center justify-center gap-x-3">
+                <i class="fa-solid fa-check"></i>
+                <span>СОХРАНИТЬ И НАЧАТЬ ИГРУ</span>
+            </button>
+            
+            <p class="text-xs text-slate-500 mt-4">Никнейм можно будет изменить позже в настройках (пока не реализовано)</p>
+        </div>
+    </div>
+
+    <script>
+        // Tailwind script
+        function initTailwind() {
+            document.documentElement.style.setProperty('--accent', '#a855f7');
+        }
+        
+        // Game State
+        let gameState = {
+            gems: 500,
+            coins: 0,
+            powerPoints: 0,
+            crystals: 0,
+            trophies: 0,
+            playerName: "",
+            claimedGift: false,
+            claimedWelcome: false,
+            selectedMode: 'classic',
+            leaderboard: [
+                {name: "ШеллиКинг", trophies: 3240},
+                {name: "БотУбийца_99", trophies: 2890},
+                {name: "ДамианГод", trophies: 2650},
+                {name: "НоваСтарр", trophies: 2410},
+                {name: "БолтМолния", trophies: 2180},
+                {name: "КольтСнайпер", trophies: 1950},
+                {name: "БуллТанк", trophies: 1720},
+                {name: "БотМaster", trophies: 1500}
+            ],
+            brawlers: [
+                {
+                    id: 1,
+                    name: "Шелли",
+                    rarity: "common",
+                    type: "Дробовик",
+                    powerLevel: 1,
+                    unlocked: true,
+                    hp: 4500,
+                    dmg: 720,
+                    color: "emerald",
+                    superName: "ДВОЙНОЙ ВЫСТРЕЛ",
+                    desc: "Классика! Дробовик на короткой дистанции. Идеально для новичков."
+                },
+                {
+                    id: 2,
+                    name: "Кольт",
+                    rarity: "rare",
+                    type: "Револьверы",
+                    powerLevel: 1,
+                    unlocked: true,
+                    hp: 3800,
+                    dmg: 850,
+                    color: "blue",
+                    superName: "БЫСТРАЯ СТРЕЛЬБА",
+                    desc: "Точный стрелок. Три быстрых выстрела наносят огромный урон."
+                },
+                {
+                    id: 3,
+                    name: "Булл",
+                    rarity: "epic",
+                    type: "Танк",
+                    powerLevel: 1,
+                    unlocked: true,
+                    hp: 5800,
+                    dmg: 680,
+                    color: "rose",
+                    superName: "ЗАРЯД БЫКА",
+                    desc: "Мощный танк с дробовиком. Ближний бой — его любимое дело."
+                },
+                {
+                    id: 4,
+                    name: "Дамиан",
+                    rarity: "mythic",
+                    type: "Танк",
+                    powerLevel: 1,
+                    unlocked: true,
+                    hp: 6200,
+                    dmg: 650,
+                    color: "orange",
+                    superName: "ЯРОСТЬ МУЗЫКИ",
+                    desc: "Новый мифический танк из обновления 67! Музыка вгоняет в ярость."
+                },
+                {
+                    id: 5,
+                    name: "Старр Нова",
+                    rarity: "mythic",
+                    type: "Ассасин",
+                    powerLevel: 1,
+                    unlocked: false,
+                    hp: 3200,
+                    dmg: 1100,
+                    color: "violet",
+                    superName: "АНИМЕ-ЛЕЧЕНИЕ",
+                    desc: "Косплеерша-ассасин. Верит, что она героиня аниме. Лечит себя."
+                },
+                {
+                    id: 6,
+                    name: "Болт",
+                    rarity: "epic",
+                    type: "Танк",
+                    powerLevel: 1,
+                    unlocked: false,
+                    hp: 5500,
+                    dmg: 700,
+                    color: "amber",
+                    superName: "ЭЛЕКТРО-УДАР",
+                    desc: "Быстрый эпический танк. Оглушает бота супер-способностью."
+                },
+                {
+                    id: 7,
+                    name: "Пирс",
+                    rarity: "epic",
+                    type: "Снайпер",
+                    powerLevel: 1,
+                    unlocked: true,
+                    hp: 3800,
+                    dmg: 950,
+                    color: "cyan",
+                    superName: "ПРОНЗАЮЩИЙ ВЫСТРЕЛ",
+                    desc: "Пронзает врагов насквозь! Идеален для контроля дистанции против ботов."
+                },
+                {
+                    id: 8,
+                    name: "Байрон",
+                    rarity: "mythic",
+                    type: "Поддержка",
+                    powerLevel: 1,
+                    unlocked: false,
+                    hp: 4200,
+                    dmg: 600,
+                    color: "lime",
+                    superName: "ЯДОВИТОЕ ОБЛАКО",
+                    desc: "Бросает бутылки с ядом. Лечит себя и вредит ботам ядовитым облаком."
+                },
+                {
+                    id: 9,
+                    name: "Леон",
+                    rarity: "legendary",
+                    type: "Ассасин",
+                    powerLevel: 1,
+                    unlocked: false,
+                    hp: 3400,
+                    dmg: 980,
+                    color: "emerald",
+                    superName: "НЕВИДИМОСТЬ",
+                    desc: "Становится невидимым и наносит сокрушительный удар из тени. Легендарный ассасин!"
+                },
+                {
+                    id: 10,
+                    name: "Ворон",
+                    rarity: "legendary",
+                    type: "Ассасин",
+                    powerLevel: 1,
+                    unlocked: false,
+                    hp: 3100,
+                    dmg: 910,
+                    color: "zinc",
+                    superName: "ЯДОВИТЫЕ ПЕРЬЯ",
+                    desc: "Отравляет врагов ядовитыми перьями. Коварный легендарный ассасин!"
+                },
+                {
+                    id: 11,
+                    name: "Спайк",
+                    rarity: "legendary",
+                    type: "Метатель",
+                    powerLevel: 1,
+                    unlocked: false,
+                    hp: 3900,
+                    dmg: 820,
+                    color: "orange",
+                    superName: "КАКТУСЫ ВЗРЫВАЮТСЯ",
+                    desc: "Милый, но взрывоопасный кактус. Легендарный метатель!"
+                },
+                {
+                    id: 12,
+                    name: "Тара",
+                    rarity: "mythic",
+                    type: "Поддержка",
+                    powerLevel: 1,
+                    unlocked: false,
+                    hp: 4000,
+                    dmg: 710,
+                    color: "violet",
+                    superName: "ЧЁРНАЯ ДЫРА",
+                    desc: "Призывает чёрную дыру, затягивающую ботов. Мифическая колдунья!"
+                },
+                {
+                    id: 13,
+                    name: "Макс",
+                    rarity: "mythic",
+                    type: "Поддержка",
+                    powerLevel: 1,
+                    unlocked: false,
+                    hp: 3500,
+                    dmg: 760,
+                    color: "sky",
+                    superName: "МАКСИМАЛЬНАЯ СКОРОСТЬ",
+                    desc: "Ускоряется и наносит серию быстрых ударов. Мифический спидстер!"
+                }
+            ]
+        }
+        
+        let currentBattle = null
+        let battleInterval = null
+        let lastPlayedBrawlerId = null
+        let lastBattleMode = 'classic'
+        
+        function saveGame() {
+            localStorage.setItem('brawlBotParody', JSON.stringify(gameState))
+        }
+        
+        function loadGame() {
+            const saved = localStorage.getItem('brawlBotParody')
+            if (saved) {
+                const parsed = JSON.parse(saved)
+                // Merge to keep new brawlers if added later
+                gameState = { ...gameState, ...parsed }
+                
+                // Ensure all brawlers exist
+                const existingIds = gameState.brawlers.map(b => b.id)
+                const defaultBrawlers = [
+                    { id:1, name:"Шелли", rarity:"common", type:"Дробовик", powerLevel:1, unlocked:true, hp:4500, dmg:720, color:"emerald", superName:"ДВОЙНОЙ ВЫСТРЕЛ", desc:"Классика! Дробовик на короткой дистанции." },
+                    { id:2, name:"Кольт", rarity:"rare", type:"Револьверы", powerLevel:1, unlocked:true, hp:3800, dmg:850, color:"blue", superName:"БЫСТРАЯ СТРЕЛЬБА", desc:"Точный стрелок." },
+                    { id:3, name:"Булл", rarity:"epic", type:"Танк", powerLevel:1, unlocked:true, hp:5800, dmg:680, color:"rose", superName:"ЗАРЯД БЫКА", desc:"Мощный танк." },
+                    { id:4, name:"Дамиан", rarity:"mythic", type:"Танк", powerLevel:1, unlocked:true, hp:6200, dmg:650, color:"orange", superName:"ЯРОСТЬ МУЗЫКИ", desc:"Новый мифический танк." },
+                    { id:5, name:"Старр Нова", rarity:"mythic", type:"Ассасин", powerLevel:1, unlocked:false, hp:3200, dmg:1100, color:"violet", superName:"АНИМЕ-ЛЕЧЕНИЕ", desc:"Ассасин-аниме." },
+                    { id:6, name:"Болт", rarity:"epic", type:"Танк", powerLevel:1, unlocked:false, hp:5500, dmg:700, color:"amber", superName:"ЭЛЕКТРО-УДАР", desc:"Эпический танк." },
+                    { id:7, name:"Пирс", rarity:"epic", type:"Снайпер", powerLevel:1, unlocked:true, hp:3800, dmg:950, color:"cyan", superName:"ПРОНЗАЮЩИЙ ВЫСТРЕЛ", desc:"Пронзает врагов насквозь! Идеален для контроля дистанции." },
+                    { id:8, name:"Байрон", rarity:"mythic", type:"Поддержка", powerLevel:1, unlocked:false, hp:4200, dmg:600, color:"lime", superName:"ЯДОВИТОЕ ОБЛАКО", desc:"Бросает бутылки с ядом. Лечит себя и вредит ботам." }
+                ]
+                
+                defaultBrawlers.forEach(def => {
+                    if (!existingIds.includes(def.id)) {
+                        gameState.brawlers.push(def)
+                    }
+                })
+            }
+            updateResourcesUI()
+        }
+        
+        function updateResourcesUI() {
+            document.getElementById('gems').innerText = gameState.gems.toLocaleString()
+            document.getElementById('coins').innerText = gameState.coins.toLocaleString()
+            document.getElementById('powerPoints').innerText = gameState.powerPoints.toLocaleString()
+            document.getElementById('crystals').innerText = gameState.crystals.toLocaleString()
+            
+            const tro = document.getElementById('trophies-display')
+            if (tro) tro.innerText = gameState.trophies
+        }
+        
+        function updateNav(active) {
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active', 'bg-purple-600', 'text-white'))
+            const nav = document.getElementById('nav-' + active)
+            if (nav) nav.classList.add('active', 'bg-purple-600', 'text-white')
+        }
+        
+        function showSection(section) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'))
+            document.getElementById(section).classList.add('active')
+            updateNav(section)
+            
+            if (section === 'brawlers') {
+                renderBrawlers()
+            }
+            if (section === 'battle') {
+                renderBattleBrawlers()
+                // reset pre-battle
+                document.getElementById('pre-battle').classList.remove('hidden')
+                document.getElementById('battle-ui').classList.add('hidden')
+            }
+            if (section === 'leaders') {
+                renderLeaders()
+            }
+        }
+        
+        function renderBrawlers() {
+            const grid = document.getElementById('brawlers-grid')
+            grid.innerHTML = ''
+            
+            gameState.brawlers.forEach(brawler => {
+                const card = document.createElement('div')
+                card.className = `brawl-card bg-slate-900 border-2 rounded-3xl p-5 flex flex-col ${brawler.unlocked ? 'brawler-rarity-' + brawler.rarity : 'opacity-75 border-slate-700'}`
+                
+                let html = `
+                    <div class="flex justify-between items-start mb-3">
+                        <div>
+                            <div class="font-black text-2xl">${brawler.name}</div>
+                            <div class="text-xs text-slate-400">${brawler.type} • ${brawler.rarity.toUpperCase()}</div>
+                        </div>
+                        <div class="text-right">
+                            ${brawler.unlocked ? 
+                                `<div class="text-xs px-2.5 py-0.5 bg-slate-800 rounded-full w-fit ml-auto">POWER <span class="font-black">${brawler.powerLevel}</span></div>` : 
+                                `<div class="text-xs px-2.5 py-0.5 bg-slate-800 text-red-400 rounded-full w-fit ml-auto">ЗАБЛОКИРОВАН</div>`
+                            }
+                        </div>
+                    </div>
+                    
+                    <div class="flex-1">
+                        <div class="text-xs text-slate-400 mb-2 line-clamp-2">${brawler.desc}</div>
+                        
+                        ${brawler.unlocked ? `
+                            <div class="grid grid-cols-2 gap-2 text-xs mb-3">
+                                <div class="bg-slate-800 rounded-xl p-2">
+                                    <div class="text-emerald-400">HP</div>
+                                    <div class="font-black">${Math.floor(brawler.hp * (1 + (brawler.powerLevel - 1) * 0.12))}</div>
+                                </div>
+                                <div class="bg-slate-800 rounded-xl p-2">
+                                    <div class="text-orange-400">УРОН</div>
+                                    <div class="font-black">${Math.floor(brawler.dmg * (1 + (brawler.powerLevel - 1) * 0.15))}</div>
+                                </div>
+                            </div>
+                            
+                            <div class="text-xs mb-1 text-violet-300">СУПЕР: <span class="font-bold text-white">${brawler.superName}</span></div>
+                        ` : ''}
+                    </div>
+                `
+                
+                if (brawler.unlocked) {
+                    const upgradeCostCoins = 25 + (brawler.powerLevel * 18)
+                    const upgradeCostPP = 12 + (brawler.powerLevel * 8)
+                    
+                    html += `
+                        <div class="mt-auto pt-3 border-t border-slate-700">
+                            <button onclick="upgradeBrawler(${brawler.id})" 
+                                    class="w-full text-xs py-2.5 rounded-2xl font-bold flex items-center justify-center gap-x-2 transition-all
+                                    ${gameState.coins >= upgradeCostCoins && gameState.powerPoints >= upgradeCostPP ? 
+                                        'bg-emerald-600 hover:bg-emerald-500 text-white' : 
+                                        'bg-slate-700 text-slate-400 cursor-not-allowed'}">
+                                <span>УЛУЧШИТЬ ДО ${brawler.powerLevel + 1}</span>
+                                <span class="text-[10px] opacity-75">(${upgradeCostCoins}🪙 + ${upgradeCostPP}⚡)</span>
+                            </button>
+                        </div>
+                    `
+                } else {
+                    const unlockCost = brawler.rarity === 'legendary' ? 200 : (brawler.rarity === 'mythic' ? 85 : (brawler.rarity === 'epic' ? 55 : 30))
+                    html += `
+                        <div class="mt-auto pt-3 border-t border-slate-700">
+                            <button onclick="unlockBrawler(${brawler.id}, ${unlockCost})" 
+                                    class="w-full text-xs py-2.5 rounded-2xl font-bold flex items-center justify-center gap-x-2 bg-purple-600 hover:bg-purple-500 text-white">
+                                <i class="fa-solid fa-lock-open"></i>
+                                <span>РАЗБЛОКИРОВАТЬ ЗА ${unlockCost} ГЕМОВ</span>
+                            </button>
+                        </div>
+                    `
+                }
+                
+                card.innerHTML = html
+                grid.appendChild(card)
+            })
+        }
+        
+        function upgradeBrawler(id) {
+            const brawler = gameState.brawlers.find(b => b.id === id)
+            if (!brawler || !brawler.unlocked) return
+            
+            const costCoins = 25 + (brawler.powerLevel * 18)
+            const costPP = 12 + (brawler.powerLevel * 8)
+            
+            if (gameState.coins < costCoins || gameState.powerPoints < costPP) {
+                showToast("Недостаточно ресурсов для улучшения!", true)
+                return
+            }
+            
+            gameState.coins -= costCoins
+            gameState.powerPoints -= costPP
+            brawler.powerLevel++
+            
+            saveGame()
+            updateResourcesUI()
+            renderBrawlers()
+            
+            showToast(`${brawler.name} улучшен до Power ${brawler.powerLevel}!`, false)
+        }
+        
+        function unlockBrawler(id, cost) {
+            if (gameState.gems < cost) {
+                showToast("Недостаточно гемов!", true)
+                return
+            }
+            
+            const brawler = gameState.brawlers.find(b => b.id === id)
+            if (!brawler) return
+            
+            gameState.gems -= cost
+            brawler.unlocked = true
+            
+            saveGame()
+            updateResourcesUI()
+            renderBrawlers()
+            
+            showToast(`${brawler.name} разблокирован!`, false)
+        }
+        
+        function renderBattleBrawlers() {
+            const grid = document.getElementById('battle-brawlers-grid')
+            grid.innerHTML = ''
+            
+            const unlocked = gameState.brawlers.filter(b => b.unlocked)
+            
+            unlocked.forEach(brawler => {
+                const div = document.createElement('div')
+                div.className = `cursor-pointer border-2 border-slate-600 hover:border-emerald-400 bg-slate-800 rounded-2xl p-3 text-center transition-all brawler-select-card`
+                div.innerHTML = `
+                    <div class="text-4xl mb-1">${getBrawlerEmoji(brawler.name)}</div>
+                    <div class="font-black text-sm">${brawler.name}</div>
+                    <div class="text-[10px] text-emerald-300">POWER ${brawler.powerLevel}</div>
+                `
+                div.onclick = () => selectBrawlerForBattle(brawler.id, div)
+                grid.appendChild(div)
+            })
+        }
+        
+        let selectedBrawlerId = null
+        
+        function selectBrawlerForBattle(id, element) {
+            // Deselect others
+            document.querySelectorAll('#battle-brawlers-grid > div').forEach(el => el.classList.remove('border-emerald-400', 'bg-emerald-900/30'))
+            element.classList.add('border-emerald-400', 'bg-emerald-900/30')
+            selectedBrawlerId = id
+        }
+        
+        function selectMode(mode) {
+            gameState.selectedMode = mode
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('active', 'bg-purple-600')
+                btn.classList.add('bg-slate-700')
+                if (btn.dataset.mode === mode) {
+                    btn.classList.add('active', 'bg-purple-600')
+                    btn.classList.remove('bg-slate-700')
+                }
+            })
+        }
+        
+        function getBrawlerEmoji(name) {
+            if (name === "Шелли") return "🔫"
+            if (name === "Кольт") return "🔫"
+            if (name === "Булл") return "🐂"
+            if (name === "Дамиан") return "🎸"
+            if (name === "Старр Нова") return "🌟"
+            if (name === "Болт") return "⚡"
+            if (name === "Пирс") return "🎯"
+            if (name === "Байрон") return "🧪"
+            return "🤖"
+        }
+        
+        function startBattle() {
+            if (!selectedBrawlerId) {
+                showToast("Выбери бравлера для боя!", true)
+                return
+            }
+            
+            const playerBrawler = JSON.parse(JSON.stringify(gameState.brawlers.find(b => b.id === selectedBrawlerId)))
+            if (!playerBrawler) return
+            
+            // Create enemy bot
+            const unlockedBrawlers = gameState.brawlers.filter(b => b.unlocked)
+            let enemyBrawler = JSON.parse(JSON.stringify(unlockedBrawlers[Math.floor(Math.random() * unlockedBrawlers.length)]))
+            
+            // Scale enemy based on mode - bots now have higher power than the player
+            let enemyPower = playerBrawler.powerLevel + 1
+            let trophyReward = 12 + Math.floor(playerBrawler.powerLevel * 1.8)
+            
+            if (gameState.selectedMode === 'showdown') {
+                enemyPower = Math.max(4, playerBrawler.powerLevel + 3)
+                trophyReward = 22 + Math.floor(playerBrawler.powerLevel * 2.5)
+                enemyBrawler.name = "БОТ-" + enemyBrawler.name
+            } else if (gameState.selectedMode === 'superball') {
+                enemyPower = playerBrawler.powerLevel + 2
+                trophyReward = 16
+                enemyBrawler.name = "БОТ-" + enemyBrawler.name + " (ФУТБОЛ)"
+            } else if (gameState.selectedMode === 'team2v2') {
+                enemyPower = Math.max(3, playerBrawler.powerLevel + 2)
+                trophyReward = 30 + Math.floor(playerBrawler.powerLevel * 3)
+                enemyBrawler.name = "БОТ-КОМАНДА " + enemyBrawler.name
+            } else {
+                enemyBrawler.name = "БОТ-" + enemyBrawler.name
+            }
+            
+            enemyBrawler.powerLevel = enemyPower
+            
+            // Calculate effective stats
+            const playerEffectiveHP = Math.floor(playerBrawler.hp * (1 + (playerBrawler.powerLevel - 1) * 0.12))
+            const playerEffectiveDMG = Math.floor(playerBrawler.dmg * (1 + (playerBrawler.powerLevel - 1) * 0.15))
+            
+            const enemyEffectiveHP = Math.floor(enemyBrawler.hp * (1 + (enemyBrawler.powerLevel - 1) * 0.12))
+            const enemyEffectiveDMG = Math.floor(enemyBrawler.dmg * (1 + (enemyBrawler.powerLevel - 1) * 0.15))
+            
+            currentBattle = {
+                player: {
+                    ...playerBrawler,
+                    currentHP: playerEffectiveHP,
+                    maxHP: playerEffectiveHP,
+                    effectiveDMG: playerEffectiveDMG,
+                    isDefending: false,
+                    superCooldown: 0
+                },
+                enemy: {
+                    ...enemyBrawler,
+                    currentHP: enemyEffectiveHP,
+                    maxHP: enemyEffectiveHP,
+                    effectiveDMG: enemyEffectiveDMG
+                },
+                mode: gameState.selectedMode,
+                trophyReward: trophyReward,
+                log: []
+            }
+            
+            lastPlayedBrawlerId = selectedBrawlerId
+            lastBattleMode = gameState.selectedMode
+            
+            // Show battle UI
+            document.getElementById('pre-battle').classList.add('hidden')
+            document.getElementById('battle-ui').classList.remove('hidden')
+            
+            initBattleUI()
+        }
+        
+        function initBattleUI() {
+            if (!currentBattle) return
+            
+            const p = currentBattle.player
+            const e = currentBattle.enemy
+            
+            // Avatars
+            document.getElementById('player-avatar').innerHTML = getBrawlerEmoji(p.name)
+            document.getElementById('player-avatar').className = `w-24 h-24 rounded-3xl flex items-center justify-center text-6xl mb-2 border-4 border-emerald-400 shadow-xl bg-slate-800`
+            
+            document.getElementById('bot-avatar').innerHTML = getBrawlerEmoji(e.name.replace('БОТ-', ''))
+            document.getElementById('bot-avatar').className = `w-24 h-24 rounded-3xl flex items-center justify-center text-6xl mb-2 border-4 border-red-400 shadow-xl bg-slate-800 bot-avatar`
+            
+            document.getElementById('player-name').innerText = p.name
+            document.getElementById('player-power').innerText = p.powerLevel
+            document.getElementById('bot-name').innerText = e.name
+            document.getElementById('bot-power').innerText = e.powerLevel
+            
+            document.getElementById('battle-mode-name').innerText = 
+                currentBattle.mode === 'classic' ? 'КЛАССИКА 1v1' : 
+                currentBattle.mode === 'showdown' ? 'ШОУДАУН' : 'СУПЕР БОЛЛ'
+            
+            document.getElementById('battle-trophy-reward').innerText = `+${currentBattle.trophyReward}`
+            
+            updateBattleHP()
+            updateBattleLog("Бой начался! Бот выглядит уверенно... или нет.")
+            
+            // Enable buttons
+            document.getElementById('btn-attack').disabled = false
+            document.getElementById('btn-super').disabled = false
+            document.getElementById('btn-defend').disabled = false
+            document.getElementById('super-text').innerText = p.superName.split(' ')[0] || "СУПЕР"
+            
+            // Bot starts attacking after delay
+            setTimeout(() => {
+                if (currentBattle && currentBattle.player.currentHP > 0 && currentBattle.enemy.currentHP > 0) {
+                    botAttack()
+                }
+            }, 1600)
+        }
+        
+        function updateBattleHP() {
+            if (!currentBattle) return
+            
+            const p = currentBattle.player
+            const e = currentBattle.enemy
+            
+            // Player
+            const pPercent = Math.max(0, Math.floor((p.currentHP / p.maxHP) * 100))
+            document.getElementById('player-hp-bar').style.width = pPercent + '%'
+            document.getElementById('player-hp-text').innerText = `${p.currentHP} / ${p.maxHP}`
+            
+            // Bot
+            const ePercent = Math.max(0, Math.floor((e.currentHP / e.maxHP) * 100))
+            document.getElementById('bot-hp-bar').style.width = ePercent + '%'
+            document.getElementById('bot-hp-text').innerText = `${e.currentHP} / ${e.maxHP}`
+            
+            // Color change if low
+            if (pPercent < 30) document.getElementById('player-hp-bar').className = 'hp-bar h-full bg-gradient-to-r from-red-500 to-rose-500 w-full'
+            else document.getElementById('player-hp-bar').className = 'hp-bar h-full bg-gradient-to-r from-emerald-400 to-teal-400 w-full'
+        }
+        
+        function updateBattleLog(msg) {
+            const log = document.getElementById('battle-log')
+            const entry = document.createElement('div')
+            entry.className = 'py-0.5 text-xs'
+            entry.innerHTML = `<span class="text-slate-400">•</span> ${msg}`
+            log.appendChild(entry)
+            log.scrollTop = log.scrollHeight
+        }
+        
+        function playerAttack() {
+            if (!currentBattle || currentBattle.player.currentHP <= 0 || currentBattle.enemy.currentHP <= 0) return
+            
+            const p = currentBattle.player
+            const e = currentBattle.enemy
+            
+            let dmg = Math.floor(p.effectiveDMG * (0.85 + Math.random() * 0.35))
+            
+            // If defending, reduce
+            if (p.isDefending) {
+                dmg = Math.floor(dmg * 0.6)
+                p.isDefending = false
+            }
+            
+            e.currentHP = Math.max(0, e.currentHP - dmg)
+            updateBattleHP()
+            updateBattleLog(`Вы нанесли <span class="text-emerald-400 font-bold">${dmg}</span> урона боту!`)
+            
+            // Flash effect
+            const botAv = document.getElementById('bot-avatar')
+            botAv.classList.add('attack-flash')
+            setTimeout(() => botAv.classList.remove('attack-flash'), 280)
+            
+            checkBattleEnd()
+            
+            if (currentBattle && currentBattle.enemy.currentHP > 0) {
+                setTimeout(botAttack, 850)
+            }
+        }
+        
+        function playerSuper() {
+            if (!currentBattle || currentBattle.player.currentHP <= 0 || currentBattle.enemy.currentHP <= 0) return
+            
+            const p = currentBattle.player
+            const e = currentBattle.enemy
+            
+            if (p.superCooldown > 0) {
+                updateBattleLog(`Супер ещё не готов! Осталось ${p.superCooldown} хода(ов)`)
+                return
+            }
+            
+            let msg = ""
+            let extraDmg = 0
+            
+            switch (p.id) {
+                case 1: // Shelly
+                    extraDmg = Math.floor(p.effectiveDMG * 1.85)
+                    e.currentHP = Math.max(0, e.currentHP - extraDmg)
+                    msg = `ДВОЙНОЙ ВЫСТРЕЛ! Нанесено ${extraDmg} урона!`
+                    break
+                case 2: // Colt
+                    extraDmg = Math.floor(p.effectiveDMG * 0.6)
+                    for (let i = 0; i < 3; i++) {
+                        e.currentHP = Math.max(0, e.currentHP - extraDmg)
+                    }
+                    msg = `БЫСТРАЯ СТРЕЛЬБА! Три выстрела по ${extraDmg} урона!`
+                    break
+                case 3: // Bull
+                    extraDmg = Math.floor(p.effectiveDMG * 1.6)
+                    e.currentHP = Math.max(0, e.currentHP - extraDmg)
+                    msg = `ЗАРЯД БЫКА! Мощный удар на ${extraDmg} урона!`
+                    break
+                case 4: // Damian
+                    extraDmg = Math.floor(p.effectiveDMG * 1.5)
+                    e.currentHP = Math.max(0, e.currentHP - extraDmg)
+                    msg = `ЯРОСТЬ МУЗЫКИ! Урон увеличен на 50% — ${extraDmg}!`
+                    break
+                case 5: // Starr Nova
+                    const heal = Math.floor(p.maxHP * 0.32)
+                    p.currentHP = Math.min(p.maxHP, p.currentHP + heal)
+                    msg = `АНИМЕ-ЛЕЧЕНИЕ! Восстановлено ${heal} HP!`
+                    break
+                case 6: // Bolt
+                    extraDmg = Math.floor(p.effectiveDMG * 1.3)
+                    e.currentHP = Math.max(0, e.currentHP - extraDmg)
+                    msg = `ЭЛЕКТРО-УДАР! ${extraDmg} урона + бот оглушён на следующий ход!`
+                    e.stunned = true
+                    break
+                case 7: // Пирс
+                    extraDmg = Math.floor(p.effectiveDMG * 2.0)
+                    e.currentHP = Math.max(0, e.currentHP - extraDmg)
+                    msg = `ПРОНЗАЮЩИЙ ВЫСТРЕЛ! Критический урон ${extraDmg}!`
+                    break
+                case 8: // Байрон
+                    const healByron = Math.floor(p.maxHP * 0.25)
+                    p.currentHP = Math.min(p.maxHP, p.currentHP + healByron)
+                    extraDmg = Math.floor(p.effectiveDMG * 0.8)
+                    e.currentHP = Math.max(0, e.currentHP - extraDmg)
+                    msg = `ЯДОВИТОЕ ОБЛАКО! Восстановлено ${healByron} HP и нанесено ${extraDmg} урона!`
+                    break
+                default:
+                    extraDmg = Math.floor(p.effectiveDMG * 1.4)
+                    e.currentHP = Math.max(0, e.currentHP - extraDmg)
+                    msg = `СУПЕР АТАКА! Нанесено ${extraDmg} урона!`
+            }
+            
+            updateBattleHP()
+            updateBattleLog(msg)
+            
+            p.superCooldown = 3 // 3 bot turns cooldown
+            
+            // Flash
+            const botAv = document.getElementById('bot-avatar')
+            botAv.classList.add('attack-flash')
+            setTimeout(() => botAv.classList.remove('attack-flash'), 280)
+            
+            checkBattleEnd()
+            
+            if (currentBattle && currentBattle.enemy.currentHP > 0) {
+                setTimeout(botAttack, 900)
+            }
+        }
+        
+        function playerDefend() {
+            if (!currentBattle) return
+            currentBattle.player.isDefending = true
+            updateBattleLog("Ты принял защитную стойку! Следующий урон бота снижен.")
+            
+            setTimeout(botAttack, 700)
+        }
+        
+        function botAttack() {
+            if (!currentBattle || currentBattle.player.currentHP <= 0 || currentBattle.enemy.currentHP <= 0) return
+            
+            const p = currentBattle.player
+            const e = currentBattle.enemy
+            
+            if (e.stunned) {
+                updateBattleLog("Бот оглушён и пропускает ход!")
+                e.stunned = false
+                updateBattleHP()
+                return
+            }
+            
+            let dmg = Math.floor(e.effectiveDMG * (0.75 + Math.random() * 0.5))
+            
+            // Defend reduction
+            if (p.isDefending) {
+                dmg = Math.floor(dmg * 0.55)
+                p.isDefending = false
+                updateBattleLog("Защита сработала! Урон снижен.")
+            }
+            
+            p.currentHP = Math.max(0, p.currentHP - dmg)
+            updateBattleHP()
+            updateBattleLog(`Бот нанёс вам <span class="text-red-400 font-bold">${dmg}</span> урона!`)
+            
+            // Flash player
+            const playerAv = document.getElementById('player-avatar')
+            playerAv.classList.add('attack-flash')
+            setTimeout(() => playerAv.classList.remove('attack-flash'), 280)
+            
+            // Cooldown tick
+            if (p.superCooldown > 0) p.superCooldown--
+            
+            checkBattleEnd()
+        }
+        
+        function checkBattleEnd() {
+            if (!currentBattle) return
+            
+            const p = currentBattle.player
+            const e = currentBattle.enemy
+            
+            if (e.currentHP <= 0) {
+                endBattle(true)
+            } else if (p.currentHP <= 0) {
+                endBattle(false)
+            }
+        }
+        
+        function endBattle(playerWon) {
+            if (!currentBattle) return
+            
+            clearTimeout(battleInterval)
+            
+            const p = currentBattle.player
+            const e = currentBattle.enemy
+            const mode = currentBattle.mode
+            let rewardsHTML = ""
+            
+            document.getElementById('btn-attack').disabled = true
+            document.getElementById('btn-super').disabled = true
+            document.getElementById('btn-defend').disabled = true
+            
+            if (playerWon) {
+                // Rewards
+                let coinsGain = Math.floor(18 + p.powerLevel * 7 + (mode === 'showdown' ? 12 : 0))
+                let ppGain = Math.floor(7 + p.powerLevel * 3.5)
+                let crystalGain = Math.floor(4 + Math.random() * 6)
+                let gemChance = Math.random() < 0.35 ? 2 : 0
+                let trophyGain = currentBattle.trophyReward
+                
+                gameState.coins += coinsGain
+                gameState.powerPoints += ppGain
+                gameState.crystals += crystalGain
+                gameState.trophies += trophyGain
+                if (gemChance > 0) gameState.gems += gemChance
+                
+                // Starr Drop parody chance
+                let extra = ""
+                if (Math.random() < 0.42) {
+                    const extraType = Math.random()
+                    if (extraType < 0.4) {
+                        const extraCoins = 25 + Math.floor(Math.random()*30)
+                        gameState.coins += extraCoins
+                        extra = `<div class="text-amber-400">+${extraCoins} монет из Бот-Дропа!</div>`
+                    } else if (extraType < 0.75) {
+                        const extraPP = 8 + Math.floor(Math.random()*12)
+                        gameState.powerPoints += extraPP
+                        extra = `<div class="text-sky-400">+${extraPP} очков силы из Бот-Дропа!</div>`
+                    } else {
+                        gameState.gems += 3
+                        extra = `<div class="text-purple-400">+3 гема из Бот-Дропа!</div>`
+                    }
+                }
+                
+                document.getElementById('result-icon').innerHTML = `<i class="fa-solid fa-trophy text-yellow-400 text-6xl"></i>`
+                document.getElementById('result-title').innerHTML = `ПОБЕДА!`
+                document.getElementById('result-title').className = `text-3xl font-black text-emerald-400`
+                let modeText = 'классике'
+                if (mode === 'showdown') modeText = 'шоудауне'
+                else if (mode === 'superball') modeText = 'супер болле'
+                else if (mode === 'team2v2') modeText = 'командном 2v2'
+                document.getElementById('result-subtitle').innerText = `Ты уничтожил бота в ${modeText}!`
+                
+                rewardsHTML = `
+                    <div class="space-y-1 text-sm">
+                        <div class="flex justify-between"><span>Монеты</span> <span class="font-black text-amber-400">+${coinsGain}</span></div>
+                        <div class="flex justify-between"><span>Очки силы</span> <span class="font-black text-sky-400">+${ppGain}</span></div>
+                        <div class="flex justify-between"><span>Кристаллы</span> <span class="font-black text-pink-400">+${crystalGain}</span></div>
+                        <div class="flex justify-between"><span>Трофеи</span> <span class="font-black text-amber-400">+${trophyGain}</span></div>
+                        ${gemChance > 0 ? `<div class="flex justify-between"><span>Гемы</span> <span class="font-black text-purple-400">+${gemChance}</span></div>` : ''}
+                        ${extra}
+                    </div>
+                `
+                updateBattleLog(`ПОБЕДА! Бот повержен.`)
+            } else {
+                // Loss
+                const trophyLoss = Math.max(2, Math.floor(currentBattle.trophyReward / 2.5))
+                gameState.trophies = Math.max(0, gameState.trophies - trophyLoss)
+                
+                document.getElementById('result-icon').innerHTML = `<i class="fa-solid fa-skull text-red-400 text-6xl"></i>`
+                document.getElementById('result-title').innerHTML = `ПОРАЖЕНИЕ`
+                document.getElementById('result-title').className = `text-3xl font-black text-red-400`
+                document.getElementById('result-subtitle').innerText = `Бот оказался сильнее на этот раз...`
+                
+                rewardsHTML = `
+                    <div class="text-sm text-center py-2">
+                        <div class="text-red-400">-${trophyLoss} трофеев</div>
+                        <div class="text-xs text-slate-400 mt-1">В следующий раз повезёт! Боты тоже тренируются.</div>
+                    </div>
+                `
+                updateBattleLog(`Ты проиграл... Бот празднует.`)
+            }
+            
+            document.getElementById('result-rewards').innerHTML = rewardsHTML
+            document.getElementById('result-modal').classList.remove('hidden')
+            document.getElementById('result-modal').classList.add('flex')
+            
+            saveGame()
+            updateResourcesUI()
+            
+            // Auto update leaderboard with new trophies
+            if (playerWon) {
+                setTimeout(() => {
+                    addCurrentPlayerToLeaderboard(true)
+                }, 400)
+            }
+            
+            // Reset battle state
+            currentBattle = null
+        }
+        
+        function endBattleEarly() {
+            if (!currentBattle) return
+            const trophyLoss = Math.max(3, Math.floor(currentBattle.trophyReward / 2))
+            gameState.trophies = Math.max(0, gameState.trophies - trophyLoss)
+            updateResourcesUI()
+            saveGame()
+            
+            document.getElementById('battle-ui').classList.add('hidden')
+            document.getElementById('pre-battle').classList.remove('hidden')
+            currentBattle = null
+            
+            showToast(`Ты сдался. -${trophyLoss} трофеев`, true)
+        }
+        
+        function hideResultModal() {
+            document.getElementById('result-modal').classList.add('hidden')
+            document.getElementById('result-modal').classList.remove('flex')
+            
+            // Return to pre-battle
+            document.getElementById('battle-ui').classList.add('hidden')
+            document.getElementById('pre-battle').classList.remove('hidden')
+            selectedBrawlerId = null
+            renderBattleBrawlers()
+        }
+        
+        function playAgain() {
+            if (!lastPlayedBrawlerId) {
+                hideResultModal()
+                showToast("Нет предыдущего бравлера для повтора.", true)
+                return
+            }
+            
+            // Restore previous mode and brawler selection
+            gameState.selectedMode = lastBattleMode
+            selectedBrawlerId = lastPlayedBrawlerId
+            
+            // Hide result modal
+            const modal = document.getElementById('result-modal')
+            modal.classList.add('hidden')
+            modal.classList.remove('flex')
+            
+            // Directly start a new battle with same brawler/mode
+            startBattle()
+        }
+        
+        function claimGift() {
+            if (gameState.claimedGift) {
+                showToast("Подарок уже забран!", true)
+                return
+            }
+            
+            gameState.coins += 67
+            gameState.crystals += 67
+            gameState.powerPoints += 52
+            gameState.claimedGift = true
+            
+            saveGame()
+            updateResourcesUI()
+            
+            // Disable button
+            const btn = document.getElementById('claim-gift-btn')
+            btn.disabled = true
+            btn.innerHTML = `<i class="fa-solid fa-check"></i> <span>ПОДАРОК ЗАБРАН!</span>`
+            btn.classList.add('!bg-emerald-600')
+            
+            showToast("Получено: 67 монет + 67 кристаллов + 52 очков силы!", false)
+            
+            // Confetti parody
+            createConfetti()
+        }
+        
+        function claimWelcomeBonus() {
+            if (gameState.claimedWelcome) {
+                showToast("Стартовые гемы уже получены!", true)
+                return
+            }
+            
+            // Already have 500, but give extra fun
+            gameState.gems += 120
+            gameState.claimedWelcome = true
+            saveGame()
+            updateResourcesUI()
+            
+            showToast("Дополнительно +120 гемов за первое открытие пародии!", false)
+            createConfetti()
+        }
+        
+        function buyOffer(type, amount, cost) {
+            if (gameState.gems < cost) {
+                showToast("Недостаточно гемов для покупки!", true)
+                return
+            }
+            
+            gameState.gems -= cost
+            
+            if (type === 'coins') gameState.coins += amount
+            else if (type === 'powerPoints') gameState.powerPoints += amount
+            else if (type === 'crystals') gameState.crystals += amount
+            
+            saveGame()
+            updateResourcesUI()
+            
+            showToast(`Куплено! +${amount} ${type === 'coins' ? 'монет' : type === 'powerPoints' ? 'очков силы' : 'кристаллов'}`, false)
+        }
+        
+        function buySkin() {
+            if (gameState.gems < 95) {
+                showToast("Нужно 95 гемов для скина!", true)
+                return
+            }
+            gameState.gems -= 95
+            saveGame()
+            updateResourcesUI()
+            
+            const modal = document.createElement('div')
+            modal.className = `fixed inset-0 bg-black/70 flex items-center justify-center z-[200]`
+            modal.innerHTML = `
+                <div class="bg-slate-900 border border-violet-500 rounded-3xl p-8 max-w-xs text-center">
+                    <i class="fa-solid fa-tshirt text-6xl text-violet-400 mb-4"></i>
+                    <div class="font-black text-2xl mb-1">Скин куплен!</div>
+                    <div class="text-sm text-slate-300 mb-4">"Бот-Шелли" теперь в твоей коллекции.<br>Выглядит точно как обычная Шелли, но для ботов.</div>
+                    <button onclick="this.closest('.fixed').remove()" class="bg-violet-600 text-white px-8 py-2 rounded-2xl font-bold">КРУТО!</button>
+                </div>
+            `
+            document.body.appendChild(modal)
+        }
+        
+        function createConfetti() {
+            for (let i = 0; i < 28; i++) {
+                const conf = document.createElement('div')
+                conf.style.position = 'fixed'
+                conf.style.left = Math.random() * 100 + 'vw'
+                conf.style.top = '-20px'
+                conf.style.width = '9px'
+                conf.style.height = '9px'
+                conf.style.background = ['#c026ff', '#eab308', '#22c55e', '#3b82f6'][Math.floor(Math.random()*4)]
+                conf.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px'
+                conf.style.zIndex = '9999'
+                conf.style.pointerEvents = 'none'
+                document.body.appendChild(conf)
+                
+                const duration = 1600 + Math.random() * 1400
+                conf.animate([
+                    { transform: `translateY(0) rotate(0deg)`, opacity: 1 },
+                    { transform: `translateY(${window.innerHeight + 80}px) rotate(${Math.random()*720 - 200}deg)`, opacity: 0 }
+                ], {
+                    duration: duration,
+                    easing: 'cubic-bezier(0.22, 1, 0.36, 1)'
+                }).onfinish = () => conf.remove()
+            }
+        }
+        
+        function showToast(msg, isError = false) {
+            const toast = document.createElement('div')
+            toast.className = `fixed bottom-5 left-1/2 -translate-x-1/2 px-6 py-3 rounded-3xl shadow-2xl text-sm font-medium z-[300] flex items-center gap-x-2 ${isError ? 'bg-red-600' : 'bg-emerald-600'}`
+            toast.innerHTML = `
+                <span>${msg}</span>
+            `
+            document.body.appendChild(toast)
+            
+            setTimeout(() => {
+                toast.style.transition = 'all 0.3s ease'
+                toast.style.opacity = '0'
+                setTimeout(() => toast.remove(), 200)
+            }, 2600)
+        }
+        
+        // ==================== NICKNAME & LEADERBOARD ====================
+        
+        function updateNicknameUI() {
+            // Add nickname display in header if not exists
+            let nickEl = document.getElementById('player-nickname-header')
+            if (!nickEl) {
+                const headerRight = document.querySelector('.game-header .flex.items-center.justify-between')
+                if (headerRight) {
+                    nickEl = document.createElement('div')
+                    nickEl.id = 'player-nickname-header'
+                    nickEl.className = 'hidden md:flex items-center gap-x-2 px-4 py-1.5 bg-slate-900/70 border border-purple-500/30 rounded-3xl text-sm'
+                    nickEl.innerHTML = `
+                        <i class="fa-solid fa-user text-purple-400"></i>
+                        <span id="nickname-text" class="font-bold text-purple-200"></span>
+                    `
+                    // Insert before resources
+                    const resources = headerRight.querySelector('.flex.items-center.gap-x-2')
+                    if (resources) {
+                        headerRight.insertBefore(nickEl, resources)
+                    } else {
+                        headerRight.appendChild(nickEl)
+                    }
+                }
+            }
+            
+            const textEl = document.getElementById('nickname-text')
+            if (textEl && gameState.playerName) {
+                textEl.innerText = gameState.playerName
+                if (nickEl) nickEl.classList.remove('hidden')
+            }
+        }
+        
+        function checkForNickname() {
+            if (!gameState.playerName || gameState.playerName.trim() === "") {
+                const modal = document.getElementById('nickname-modal')
+                if (modal) {
+                    modal.classList.remove('hidden')
+                    modal.classList.add('flex')
+                    
+                    // Focus input
+                    setTimeout(() => {
+                        const input = document.getElementById('nickname-input')
+                        if (input) input.focus()
+                    }, 300)
+                    
+                    // Allow Enter key
+                    const input = document.getElementById('nickname-input')
+                    if (input) {
+                        input.onkeypress = function(e) {
+                            if (e.key === "Enter") {
+                                saveNickname()
+                            }
+                        }
+                    }
+                }
+            } else {
+                updateNicknameUI()
+            }
+        }
+        
+        function saveNickname() {
+            const input = document.getElementById('nickname-input')
+            if (!input) return
+            
+            let name = input.value.trim()
+            
+            // Validation
+            if (name.length < 2) {
+                showToast("Никнейм должен быть минимум 2 символа", true)
+                return
+            }
+            
+            // Only letters, numbers, underscore
+            if (!/^[a-zA-Zа-яА-Я0-9_]+$/.test(name)) {
+                showToast("Только буквы, цифры и _ ", true)
+                return
+            }
+            
+            gameState.playerName = name
+            saveGame()
+            
+            // Hide modal
+            const modal = document.getElementById('nickname-modal')
+            if (modal) {
+                modal.classList.add('hidden')
+                modal.classList.remove('flex')
+            }
+            
+            updateNicknameUI()
+            showToast(`Добро пожаловать, ${name}!`, false)
+            
+            // Add to leaderboard if not there
+            setTimeout(() => {
+                addCurrentPlayerToLeaderboard(true)
+            }, 800)
+        }
+        
+        function renderLeaders() {
+            const tbody = document.getElementById('leaderboard-body')
+            if (!tbody) return
+            
+            tbody.innerHTML = ''
+            
+            // Get current leaderboard and add/update current player
+            let leaders = [...gameState.leaderboard]
+            
+            // Add or update current player
+            if (gameState.playerName && gameState.trophies > 0) {
+                const existingIndex = leaders.findIndex(l => l.name.toLowerCase() === gameState.playerName.toLowerCase())
+                
+                if (existingIndex !== -1) {
+                    leaders[existingIndex].trophies = Math.max(leaders[existingIndex].trophies, gameState.trophies)
+                } else {
+                    leaders.push({
+                        name: gameState.playerName,
+                        trophies: gameState.trophies
+                    })
+                }
+            }
+            
+            // Sort by trophies desc
+            leaders.sort((a, b) => b.trophies - a.trophies)
+            
+            // Take top 12
+            leaders = leaders.slice(0, 12)
+            
+            leaders.forEach((leader, index) => {
+                const isCurrent = gameState.playerName && leader.name.toLowerCase() === gameState.playerName.toLowerCase()
+                
+                const row = document.createElement('tr')
+                row.className = isCurrent ? 'bg-purple-900/30' : ''
+                
+                let status = ''
+                if (index === 0) status = '<span class="text-yellow-400">👑 ЧЕМПИОН</span>'
+                else if (index < 3) status = '<span class="text-amber-400">ТОП-3</span>'
+                else if (isCurrent) status = '<span class="text-purple-400 font-bold">ТЫ ЗДЕСЬ</span>'
+                else status = '<span class="text-slate-500">—</span>'
+                
+                row.innerHTML = `
+                    <td class="py-4 px-6 font-black text-lg text-slate-400">${index + 1}</td>
+                    <td class="py-4 px-6">
+                        <div class="font-bold ${isCurrent ? 'text-purple-300' : ''}">${leader.name}</div>
+                    </td>
+                    <td class="py-4 px-6 text-right">
+                        <span class="font-black text-xl ${isCurrent ? 'text-purple-400' : 'text-amber-400'}">${leader.trophies}</span>
+                    </td>
+                    <td class="py-4 px-6 text-right pr-8">${status}</td>
+                `
+                tbody.appendChild(row)
+            })
+            
+            // If no leaders somehow
+            if (leaders.length === 0) {
+                const empty = document.createElement('tr')
+                empty.innerHTML = `<td colspan="4" class="py-8 text-center text-slate-500">Пока никого нет в таблице. Сыграй первый бой!</td>`
+                tbody.appendChild(empty)
+            }
+        }
+        
+        function updateLeaderboard() {
+            renderLeaders()
+            showToast("Лидерборд обновлён!", false)
+        }
+        
+        function addCurrentPlayerToLeaderboard(silent = false) {
+            if (!gameState.playerName || gameState.trophies <= 0) {
+                if (!silent) showToast("Сначала выиграй несколько боёв, чтобы набрать трофеи!", true)
+                return
+            }
+            
+            let leaders = gameState.leaderboard
+            const existing = leaders.findIndex(l => l.name.toLowerCase() === gameState.playerName.toLowerCase())
+            
+            if (existing !== -1) {
+                leaders[existing].trophies = Math.max(leaders[existing].trophies, gameState.trophies)
+                if (!silent) showToast("Твои трофеи обновлены в лидерборде!", false)
+            } else {
+                leaders.push({ name: gameState.playerName, trophies: gameState.trophies })
+                if (!silent) showToast("Ты добавлен в таблицу лидеров!", false)
+            }
+            
+            saveGame()
+            renderLeaders()
+        }
+        
+        // ==================== END NICKNAME & LEADERBOARD ====================
+        
+        function initGame() {
+            initTailwind()
+            loadGame()
+            updateResourcesUI()
+            updateNicknameUI()
+            
+            // Initial nav
+            document.getElementById('nav-home').classList.add('bg-purple-600', 'text-white')
+            
+            // Check for nickname on startup
+            setTimeout(() => {
+                checkForNickname()
+            }, 600)
+            
+            // Check gift status
+            if (gameState.claimedGift) {
+                const btn = document.getElementById('claim-gift-btn')
+                if (btn) {
+                    btn.disabled = true
+                    btn.innerHTML = `<i class="fa-solid fa-check"></i> <span>ПОДАРОК ЗАБРАН!</span>`
+                    btn.classList.add('!bg-emerald-600')
+                }
+            }
+            
+            // Welcome message for new players
+            setTimeout(() => {
+                if (!gameState.claimedWelcome && gameState.gems === 500) {
+                    // already set
+                }
+            }, 1200)
+            
+            // Keyboard hint
+            console.log('%c[Пародия] Brawl Stars Bot Edition загружена. Готов к боям против ботов!', 'color:#64748b')
+        }
+        
+        // Boot
+        window.onload = initGame
+    </script>
+</body>
+</html>
